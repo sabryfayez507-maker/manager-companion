@@ -160,3 +160,30 @@ th { color: var(--emerald-deep); font-size: .78rem; text-transform: uppercase; l
 /* Real SHAFY logo */
 .brand-logo { width: 205px; max-width: 78%; height: auto; margin-bottom: 16px; }
 .topbar-logo { height: 34px; width: auto; display: block; margin-top: 3px; }
+
+/* Team circles + representative screen (co-drawn 2026-12-21) */
+.hero-total { font-size: 1.9rem; font-weight: 800; color: var(--emerald-deep); margin: 2px 0; }
+.gold-bar { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--gold), #e5cf9a); margin-top: 12px; }
+.hero .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.hero .split .cell { background: #f2f7f3; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.hero .split .cell b { display: block; font-size: 1.02rem; color: var(--emerald-deep); }
+.hero .split .cell span { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.mc-circles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; }
+.mc-circle { background: none; border: 0; font: inherit; cursor: pointer; text-align: center; padding: 2px; }
+.mc-dot { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.15rem; }
+.mc-dot.big { width: 64px; height: 64px; font-size: 1.5rem; margin: 0; }
+.mc-circle b { display: block; margin-top: 6px; font-size: .82rem; color: var(--text); }
+.mc-mtd { font-size: .7rem; color: var(--muted); }
+.rep-view { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow-y: auto; padding: 16px 14px 34px; }
+.rep-inner { max-width: 560px; margin: 0 auto; }
+.rep-head { display: flex; align-items: center; gap: 14px; margin: 12px 0 16px; }
+.rep-head h2 { margin: 0; }
+.mc-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+.mc-item:last-child { border-bottom: 0; }
+.mc-item-v { color: var(--emerald-deep); white-space: nowrap; }
+.mc-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; height: 128px; }
+.mc-bar { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.mc-bar i { display: block; width: 100%; border-radius: 5px 5px 2px 2px; background: var(--emerald); }
+.mc-bar i.mc-void { background: transparent; border: 1.5px dashed #c3d2c7; height: 12px; }
+.mc-bar span { font-size: .58rem; color: var(--muted); font-weight: 700; margin-top: 4px; }
+.mc-bar b { font-size: .55rem; color: var(--emerald-deep); white-space: nowrap; margin-bottom: 3px; }
