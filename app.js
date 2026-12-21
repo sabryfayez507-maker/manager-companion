@@ -167,7 +167,7 @@ if (typeof document !== 'undefined') {
   async function signIn(email, password) {
     const payload = await authFetch('/auth/v1/token?grant_type=password', { email, password });
     if ((payload.user?.email || email).toLowerCase() !== 'sabry.fayez@shafy.org') {
-      throw new Error('This private app accepts only the Manager Companion owner account.');
+      throw new Error('This private app accepts only the SHAFY owner account.');
     }
     saveSession(sessionFromToken(payload));
   }
@@ -501,7 +501,7 @@ if (typeof document !== 'undefined') {
     state.session = readSession();
     if (!state.session) { showLogin(); return; }
     if (state.session.user?.email && state.session.user.email.toLowerCase() !== 'sabry.fayez@shafy.org') {
-      saveSession(null); showLogin('This private app accepts only the Manager Companion owner account.'); return;
+      saveSession(null); showLogin('This private app accepts only the SHAFY owner account.'); return;
     }
     showMain(); setSync('Restoring session…');
     try { await ensureSession(); await loadAll(); }
