@@ -1,4 +1,4 @@
-const CACHE_NAME = 'manager-companion-v5';
+const CACHE_NAME = 'manager-companion-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,9 @@ const CORE_ASSETS = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './shafy-logo.png',
+  './shafy-logo-mark.png'
 ];
 
 self.addEventListener('install', (event) => {

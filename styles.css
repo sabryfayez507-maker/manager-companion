@@ -156,3 +156,7 @@ th { color: var(--emerald-deep); font-size: .78rem; text-transform: uppercase; l
 .offer-group button.active { background: #0e7c7b; border-color: #0e7c7b; color: #fff; }
 .calc-result { background: #0d2d55; }
 .calc-result b { color: var(--gold-soft); }
+
+/* Real SHAFY logo */
+.brand-logo { width: 205px; max-width: 78%; height: auto; margin-bottom: 16px; }
+.topbar-logo { height: 34px; width: auto; display: block; margin-top: 3px; }
