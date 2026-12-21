@@ -464,19 +464,18 @@ if (typeof document !== 'undefined') {
   function calcItemHtml(item, index) {
     const productOptions = ['<option value="">Custom price</option>', ...state.data.products.map((p) => `<option value="${esc(p.name)}" ${item.product === p.name ? 'selected' : ''}>${esc(p.name)} — ${esc(formatPlain(p.price_ex_vat))}</option>`)].join('');
     return `<div class="calc-item" data-calc-item="${index}"><div class="card-head"><h3>Item ${index + 1}</h3>${state.calcItems.length > 1 ? `<button class="btn danger small" data-remove-calc="${index}" type="button">Remove</button>` : ''}</div>
-      <label class="calc-product">Product<select data-calc-field="product">${productOptions}</select></label>
+      <label class="calc-box cb-product">Product<select data-calc-field="product">${productOptions}</select></label>
       <div class="calc-tiles">
-        <label>Public price (ex-VAT)<input data-calc-field="price" type="number" step="0.01" min="0" value="${esc(item.price)}"></label>
-        <label>Quantity<input data-calc-field="qty" type="number" step="0.01" min="0" value="${esc(item.qty)}"></label>
-        <label>Client discount %<input data-calc-field="discount" type="number" step="0.01" value="${esc(item.discount)}"></label>
-        <label>Bonus %<input data-calc-field="bonus" type="number" step="0.01" value="${esc(item.bonus)}"></label>
+        <label class="calc-box cb-qty">Quantity<input data-calc-field="qty" type="number" step="0.01" min="0" value="${esc(item.qty)}"></label>
+        <label class="calc-box cb-price">Public price (ex-VAT)<input data-calc-field="price" type="number" step="0.01" min="0" value="${esc(item.price)}"></label>
+        <label class="calc-box cb-discount">Client discount %<input data-calc-field="discount" type="number" step="0.01" value="${esc(item.discount)}"></label>
+        <label class="calc-box cb-bonus">Bonus %<input data-calc-field="bonus" type="number" step="0.01" value="${esc(item.bonus)}"></label>
       </div>
-      <p class="calc-section">Extras & points</p>
+      <label class="calc-box cb-extra-paid">Extra % · public price, paid qty (no bonus)<input data-calc-field="extraPaid" type="number" step="0.01" value="${esc(item.extraPaid)}"></label>
+      <label class="calc-box cb-extra-all">Extra % · public price, all units (with bonus)<input data-calc-field="extraAll" type="number" step="0.01" value="${esc(item.extraAll)}"></label>
       <div class="calc-tiles">
-        <label>Extra on net %<input data-calc-field="extraNet" type="number" step="0.01" value="${esc(item.extraNet)}"></label>
-        <label>Extra public · paid qty %<input data-calc-field="extraPaid" type="number" step="0.01" value="${esc(item.extraPaid)}"></label>
-        <label>Extra public · all units %<input data-calc-field="extraAll" type="number" step="0.01" value="${esc(item.extraAll)}"></label>
-        <label>Points %<input data-calc-field="points" type="number" step="0.01" value="${esc(item.points)}"></label>
+        <label class="calc-box cb-extra-net">Extra % · on net<input data-calc-field="extraNet" type="number" step="0.01" value="${esc(item.extraNet)}"></label>
+        <label class="calc-box cb-points">Points %<input data-calc-field="points" type="number" step="0.01" value="${esc(item.points)}"></label>
       </div>
       <p class="calc-section">Offer</p><div class="offer-group">${CALC_OFFERS.map((offer) => `<button type="button" data-offer="${offer.key}" class="${item.offer === offer.key ? 'active' : ''}">${offer.label}</button>`).join('')}</div></div>`;
   }
