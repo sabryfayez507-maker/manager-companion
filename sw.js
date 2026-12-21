@@ -1,4 +1,4 @@
-const CACHE_NAME = 'manager-companion-v2';
+const CACHE_NAME = 'manager-companion-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
