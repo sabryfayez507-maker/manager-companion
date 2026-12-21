@@ -17,7 +17,7 @@
   <div id="app" class="app-shell">
     <section id="loginView" class="login-wrap hidden" aria-labelledby="loginTitle">
       <div class="login-card">
-        <div class="brand-mark">MC</div>
+        <div class="brand-mark">S</div>
         <p class="eyebrow">Private manager workspace</p>
         <h1 id="loginTitle">SHAFY</h1>
         <p class="muted">Sign in with your SHAFY account to load your live data.</p>
@@ -28,6 +28,21 @@
         </form>
         <p id="loginError" class="error" role="alert"></p>
         <p class="fineprint">Data is loaded only from your authenticated Supabase session. Nothing is pre-filled or simulated.</p>
+      </div>
+    </section>
+
+
+    <section id="resetView" class="login-wrap hidden" aria-labelledby="resetTitle">
+      <div class="login-card">
+        <div class="brand-mark">S</div>
+        <p class="eyebrow">Password recovery</p>
+        <h1 id="resetTitle">Set a new password</h1>
+        <p class="muted">Type the new password for your SHAFY account, then sign in with it.</p>
+        <form id="resetForm" class="stack">
+          <label>New password<input id="newPassword" type="password" autocomplete="new-password" required minlength="6"></label>
+          <button class="btn primary" type="submit">Save new password</button>
+        </form>
+        <p id="resetError" class="error" role="alert"></p>
       </div>
     </section>
 

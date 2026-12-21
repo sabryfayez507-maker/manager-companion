@@ -240,11 +240,38 @@ if (typeof document !== 'undefined') {
   }
 
   function showLogin(message = '') {
-    $('#mainView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
+    $('#mainView').classList.add('hidden'); $('#resetView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
     $('#loginError').textContent = message;
   }
   function showMain() {
-    $('#loginView').classList.add('hidden'); $('#mainView').classList.remove('hidden');
+    $('#loginView').classList.add('hidden'); $('#resetView').classList.add('hidden'); $('#mainView').classList.remove('hidden');
+  }
+  function showReset() {
+    $('#loginView').classList.add('hidden'); $('#mainView').classList.add('hidden'); $('#resetView').classList.remove('hidden');
+  }
+  function handleRecoveryLink() {
+    if (!location.hash || !location.hash.includes('type=recovery')) return false;
+    const params = new URLSearchParams(location.hash.slice(1));
+    const accessToken = params.get('access_token');
+    if (!accessToken) return false;
+    saveSession({
+      access_token: accessToken,
+      refresh_token: params.get('refresh_token') || '',
+      expires_at: Date.now() + (Number(params.get('expires_in')) || 3600) * 1000,
+      user: null
+    });
+    history.replaceState(null, '', location.pathname + location.search);
+    return true;
+  }
+  async function setNewPassword(password) {
+    if (!state.session?.access_token) throw new Error('The recovery link has expired. Request a new one.');
+    const response = await fetch(`${CFG.supabaseUrl}/auth/v1/user`, {
+      method: 'PUT',
+      headers: { apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${state.session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.msg || payload.message || 'Could not save the new password.');
   }
   function switchTab(tab) {
     state.tab = tab;
@@ -491,6 +518,12 @@ if (typeof document !== 'undefined') {
       catch (error) { $('#loginError').textContent = error.message; }
       finally { button.disabled = false; }
     });
+    $('#resetForm').addEventListener('submit', async (event) => {
+      event.preventDefault(); const button = event.currentTarget.querySelector('button[type="submit"]'); button.disabled = true; $('#resetError').textContent = '';
+      try { await setNewPassword($('#newPassword').value); saveSession(null); showLogin('Password saved. Sign in with your new password.'); }
+      catch (error) { $('#resetError').textContent = error.message; }
+      finally { button.disabled = false; }
+    });
     const updateOnline = () => { $('#offlineBanner').classList.toggle('hidden', navigator.onLine); if (!navigator.onLine) setSync('Offline'); };
     window.addEventListener('online', updateOnline); window.addEventListener('offline', updateOnline); updateOnline();
   }
@@ -498,6 +531,7 @@ if (typeof document !== 'undefined') {
   async function boot() {
     bindChrome();
     if (!CFG?.supabaseUrl || !CFG?.supabaseAnonKey) { showLogin('Supabase configuration is missing. The app cannot load live data.'); return; }
+    if (handleRecoveryLink()) { showReset(); return; }
     state.session = readSession();
     if (!state.session) { showLogin(); return; }
     if (state.session.user?.email && state.session.user.email.toLowerCase() !== 'sabry.fayez@shafy.org') {
