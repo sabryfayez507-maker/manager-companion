@@ -356,12 +356,15 @@ if (typeof document !== 'undefined') {
     const ytd = monthShort.map((label, idx) => { const row = state.data.salesReps.find((r) => r.month === `${year}-${String(idx + 1).padStart(2, '0')}` && r.rep_name === repName); return { label, value: row ? Number(row.net_sales) : null }; });
     const max = Math.max(...ytd.map((x) => x.value || 0), 1);
     const ytdTotal = ytd.reduce((sum, x) => sum + (x.value || 0), 0);
+    const totUnits = items.reduce((s, i) => s + Number(i.paid_qty || 0), 0);
+    const totBonus = items.reduce((s, i) => s + Number(i.bonus_qty || 0), 0);
+    const totValue = items.reduce((s, i) => s + Number(i.value || 0), 0);
     $('#repContent').innerHTML = `
       <button type="button" class="btn ghost small" id="repBack">‹ Back</button>
       <div class="rep-head"><span class="mc-dot big" style="background:${esc(rep.color || '#0b6b4f')}">${esc(rep.name.charAt(0))}</span><div><h2>${esc(rep.name)}</h2><p class="meta">${esc(rep.region)} · ${esc(rep.line)}</p></div></div>
       <div class="hero"><p class="eyebrow">Month to date · ${esc(monthLabel(month))}</p><p class="hero-total">${mtd !== null ? esc(formatSAR(mtd)) : '—'}</p><p class="meta">Net ex-VAT · visits today ${visitsToday}</p></div>
       <div class="card"><div class="card-head"><h3>Items sold · ${esc(monthLabel(month))}</h3><span class="pill">${items.length} products</span></div>
-        ${items.length ? `<div>${items.map((i) => `<div class="mc-item"><div><b>${esc(i.product)}</b><p class="meta">${esc(formatPlain(Number(i.paid_qty)))} paid${Number(i.bonus_qty) ? ` + ${esc(formatPlain(Number(i.bonus_qty)))} bonus` : ''}</p></div><b class="mc-item-v">${esc(formatSAR(Number(i.value)))}</b></div>`).join('')}</div>` : empty('No item detail for this month yet.')}
+        ${items.length ? `<table class="mc-table"><thead><tr><th>Product</th><th>Units</th><th>Bonus</th><th>Value</th></tr></thead><tbody>${items.map((i) => `<tr><td>${esc(i.product)}</td><td>${esc(formatPlain(Number(i.paid_qty)))}</td><td>${esc(formatPlain(Number(i.bonus_qty)))}</td><td>${esc(formatPlain(Number(i.value)))}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${esc(formatPlain(totUnits))}</td><td>${esc(formatPlain(totBonus))}</td><td>${esc(formatPlain(totValue))}</td></tr></tfoot></table><p class="meta" style="margin-top:8px">Values in SAR, net ex-VAT. Bonus is taken exactly as printed on the invoices.</p>` : empty('No item detail for this month yet.')}
       </div>
       <div class="card"><div class="card-head"><h3>Year to date · ${esc(year)}</h3><span class="pill">${ytd.some((x) => x.value !== null) ? esc(formatSAR(ytdTotal)) : 'Jan – Dec'}</span></div>
         <div class="mc-chart">${ytd.map((x) => x.value !== null ? `<div class="mc-bar"><b>${esc(compactSAR(x.value))}</b><i style="height:${Math.max(8, Math.round(x.value / max * 92))}px"></i><span>${x.label}</span></div>` : `<div class="mc-bar"><i class="mc-void"></i><span>${x.label}</span></div>`).join('')}</div>
