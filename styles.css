@@ -126,3 +126,13 @@ th { color: var(--emerald-deep); font-size: .78rem; text-transform: uppercase; l
   .calc-result { bottom: 118px; }
   .toast { bottom: 122px; width: max-content; max-width: calc(100% - 24px); text-align: center; }
 }
+
+/* Calculator — Design 3 tiles */
+.calc-item { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 22px; padding: 18px; box-shadow: 0 8px 24px rgba(10,61,44,.05); }
+.calc-product { background: #f2f7f3; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; margin-bottom: 12px; }
+.calc-product select { background: white; font-weight: 700; }
+.calc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.calc-tiles label { background: #f2f7f3; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; font-size: .8rem; }
+.calc-tiles input { background: white; font-size: 1.05rem; font-weight: 700; }
+.calc-section { margin: 14px 0 8px; font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.calc-result b { color: var(--gold-soft); }
