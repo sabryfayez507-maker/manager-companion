@@ -90,7 +90,7 @@ if (typeof document !== 'undefined') {
     performanceMonth: '',
     calcItems: [emptyCalcItem()],
     calcRendered: false,
-    data: { reps: [], visits: [], orders: [], collections: [], tasks: [], performance: [], salesMonths: [], salesReps: [], events: [], products: [] }
+    data: { reps: [], visits: [], orders: [], collections: [], tasks: [], performance: [], salesMonths: [], salesReps: [], events: [], products: [], repItems: [] }
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -226,7 +226,8 @@ if (typeof document !== 'undefined') {
         selectAll('mc_plan_events', 'select=*&order=event_date.asc&limit=1000'),
         selectAll('mc_products', 'select=*&active=eq.true&order=product_number.asc&limit=100')
       ]);
-      state.data = { reps, visits, orders, collections, tasks, performance, salesMonths, salesReps, events, products };
+      state.data = { reps, visits, orders, collections, tasks, performance, salesMonths, salesReps, events, products, repItems: [] };
+      try { state.data.repItems = await selectAll('mc_rep_items', 'select=*&order=value.desc&limit=1000'); } catch { state.data.repItems = []; }
       const currentMonth = monthOf(riyadhToday());
       if (!state.salesMonth || !salesMonths.some((m) => m.month === state.salesMonth)) {
         state.salesMonth = salesMonths.some((m) => m.month === currentMonth) ? currentMonth : (salesMonths[0]?.month || currentMonth);
@@ -295,38 +296,47 @@ if (typeof document !== 'undefined') {
     renderToday(); renderVisits(); renderOrders(); renderMoney(); renderTeam(); renderSales(); renderCalendar(); renderCalc(true);
   }
 
+  function repMonthSales(repName, month) {
+    const row = state.data.salesReps.find((r) => r.month === month && r.rep_name === repName);
+    return row ? Number(row.net_sales) : null;
+  }
+
+  function compactSAR(n) { return n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K` : `${Math.round(n)}`; }
+
   function renderToday() {
     const panel = $('[data-panel="today"]');
     const today = riyadhToday(); const month = monthOf(today);
     const visits = state.data.visits.filter((v) => v.visit_date === today);
     const openOrders = state.data.orders.filter((o) => !['printed', 'cancelled'].includes(o.stage));
     const sales = state.data.salesMonths.find((m) => m.month === month);
-    const overdue = state.data.collections.filter((c) => c.due_date && c.due_date < today && Number(c.collected) < Number(c.total_due));
-    const overdueAmount = overdue.reduce((sum, c) => sum + Number(c.total_due) - Number(c.collected), 0);
     const tasks = state.data.tasks.filter((t) => t.task_date === today);
-    const byRep = state.data.reps.map((rep) => {
-      const rows = visits.filter((v) => v.rep_name === rep.name).sort((a, b) => String(a.visit_time || '').localeCompare(String(b.visit_time || '')));
-      return { rep, rows, first: rows[0]?.visit_time?.slice(0, 5) || '', last: rows[rows.length - 1]?.visit_time?.slice(0, 5) || '' };
-    }).filter((x) => x.rows.length);
+    const firstVisit = [...visits].sort((a, b) => String(a.visit_time || '').localeCompare(String(b.visit_time || '')))[0];
+    const onHold = openOrders.filter((o) => o.stage === 'on_hold').length;
+    const monthTotal = sales ? Number(sales.west_net) + Number(sales.east_net) : null;
+    const repRows = state.data.reps.map((rep) => ({ rep, mtd: repMonthSales(rep.name, month) })).sort((a, b) => (b.mtd ?? -1) - (a.mtd ?? -1));
+    const allocated = repRows.reduce((sum, x) => sum + (x.mtd || 0), 0);
+    const unallocated = monthTotal !== null && repRows.some((x) => x.mtd !== null) ? monthTotal - allocated : null;
+    const attention = [...openOrders].sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))).slice(0, 3);
     panel.innerHTML = `
-      <div class="hero"><p class="eyebrow">${esc(prettyDate(today))}</p><h2>Today’s pulse</h2><p>Your private, live follow-up — visits, orders, collections and month sales in one place.</p></div>
-      <div class="kpi-grid">
-        <div class="kpi"><span>Visits today</span><b>${visits.length}</b><small>${esc(state.loadError ? 'Live data unavailable' : 'Verified from Supabase')}</small></div>
-        <div class="kpi"><span>Open orders</span><b>${openOrders.length}</b><small>Not printed or cancelled</small></div>
-        <div class="kpi"><span>Month sales</span><b>${sales ? esc(formatSAR(Number(sales.west_net) + Number(sales.east_net))) : '—'}</b><small>${sales ? esc(monthLabel(month)) + ' · net ex-VAT' : 'Not available'}</small></div>
-        <div class="kpi"><span>Overdue</span><b>${esc(formatSAR(overdueAmount))}</b><small>${overdue.length} client${overdue.length === 1 ? '' : 's'} overdue</small></div>
+      <div class="hero"><p class="eyebrow">${esc(prettyDate(today))}</p><h2>Month sales · ${esc(monthLabel(month))}</h2>
+        ${monthTotal !== null ? `<p class="hero-total">${esc(formatSAR(monthTotal))}</p><p class="meta">Net ex-VAT</p><div class="gold-bar"></div>
+        <div class="split"><div class="cell"><span>Western</span><b>${esc(formatSAR(Number(sales.west_net)))}</b></div><div class="cell"><span>Eastern</span><b>${esc(formatSAR(Number(sales.east_net)))}</b></div></div>` : `<p class="meta">Month sales not available yet.</p>`}
       </div>
-      <div class="grid-2">
-        <div class="card"><div class="card-head"><h3>Visits by representative</h3><span class="pill teal">${visits.length} today</span></div>
-          ${byRep.length ? `<div class="list">${byRep.map(({ rep, rows, first, last }) => `<div class="row-item"><header><b>${esc(rep.name)}</b><span class="pill">${rows.length} visits</span></header><p class="meta">${esc(rep.region)} · First ${esc(first || '—')} · Last ${esc(last || '—')}</p></div>`).join('')}</div>` : empty('No visits recorded for today yet.')}
-        </div>
-        <div class="card"><div class="card-head"><h3>My tasks today</h3><span class="pill">${tasks.filter((t) => t.done).length}/${tasks.length} done</span></div>
-          <form id="todayTaskForm" class="actions"><input name="title" placeholder="Add a task" required style="flex:1;min-width:180px"><button class="btn primary small" type="submit">Add</button></form>
-          <div class="list" style="margin-top:12px">${tasks.length ? tasks.map((t) => `<label class="row-item" style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-task-toggle="${esc(t.id)}" ${t.done ? 'checked' : ''} style="width:auto"><span style="${t.done ? 'text-decoration:line-through' : ''}">${esc(t.title)}</span></label>`).join('') : empty('No tasks for today.')}</div>
-        </div>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+        <div class="kpi"><span>Visits today</span><b>${visits.length}</b><p class="meta">${firstVisit ? `First ${esc(String(firstVisit.visit_time || '').slice(0, 5))} · ${esc(firstVisit.rep_name)}` : 'No visits yet'}</p></div>
+        <div class="kpi"><span>Open orders</span><b>${openOrders.length}</b><p class="meta">${onHold} on hold</p></div>
       </div>
-      <div class="card"><div class="card-head"><h3>Orders needing attention</h3><button class="btn ghost small" data-goto="orders" type="button">Open pipeline</button></div>
-        ${openOrders.length ? `<div class="list">${openOrders.slice(0, 6).map((o) => `<div class="row-item"><header><b>${esc(o.client)}</b>${orderFlags(o)}</header><p class="meta">${esc(stageLabel(o.stage))} · Next: ${esc(o.next_owner || '—')} ${o.rep_name ? `· ${esc(o.rep_name)}` : ''}</p>${o.note ? `<p>${esc(o.note)}</p>` : ''}</div>`).join('')}</div>` : empty('No open orders.')}
+      <div class="card"><div class="card-head"><h3>The team</h3><span class="pill">Tap a rep</span></div>
+        <div class="mc-circles">${repRows.map(({ rep, mtd }) => `<button type="button" class="mc-circle" data-rep-open="${esc(rep.name)}"><span class="mc-dot" style="background:${esc(rep.color || '#0b6b4f')}">${esc(rep.name.charAt(0))}</span><b>${esc(rep.name)}</b><span class="mc-mtd">${mtd !== null ? `MTD ${esc(formatPlain(mtd))}` : 'MTD —'}</span></button>`).join('')}</div>
+        ${unallocated !== null ? `<p class="meta" style="margin-top:12px">${esc(monthLabel(month))} MTD by 2027 product-line allocation · unallocated ${esc(formatSAR(unallocated))}.</p>` : ''}
+      </div>
+      <div class="card"><div class="card-head"><h3>Orders needing attention</h3><span class="pill">${openOrders.length} open</span></div>
+        ${attention.length ? `<div class="list">${attention.map((o) => `<div class="row-item"><header><b>${esc(o.client)}</b>${orderFlags(o)}</header><p class="meta">Next: ${esc(o.next_owner || '—')}${o.rep_name ? ` · ${esc(o.rep_name)}` : ''}</p></div>`).join('')}</div>` : empty('No open orders.')}
+        <div class="actions" style="margin-top:12px"><button class="btn ghost small" data-goto="orders" type="button">Open pipeline</button></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>My tasks today</h3><span class="pill">${tasks.filter((t) => t.done).length}/${tasks.length} done</span></div>
+        <form id="todayTaskForm" class="actions"><input name="title" placeholder="Add a task" required style="flex:1;min-width:180px"><button class="btn primary small" type="submit">Add</button></form>
+        <div class="list" style="margin-top:12px">${tasks.length ? tasks.map((t) => `<label class="row-item" style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-task-toggle="${esc(t.id)}" ${t.done ? 'checked' : ''} style="width:auto"><span style="${t.done ? 'text-decoration:line-through' : ''}">${esc(t.title)}</span></label>`).join('') : empty('No tasks for today.')}</div>
       </div>`;
     $('#todayTaskForm')?.addEventListener('submit', async (event) => {
       event.preventDefault(); const title = new FormData(event.currentTarget).get('title').trim(); if (!title) return;
@@ -336,6 +346,33 @@ if (typeof document !== 'undefined') {
     $$('[data-goto]', panel).forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.goto)));
   }
 
+  function openRep(repName) {
+    const rep = state.data.reps.find((r) => r.name === repName); if (!rep) return;
+    const today = riyadhToday(); const month = monthOf(today); const year = month.slice(0, 4);
+    const mtd = repMonthSales(repName, month);
+    const visitsToday = state.data.visits.filter((v) => v.visit_date === today && v.rep_name === repName).length;
+    const items = (state.data.repItems || []).filter((i) => i.rep_name === repName && i.month === month).sort((a, b) => Number(b.value) - Number(a.value));
+    const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const ytd = monthShort.map((label, idx) => { const row = state.data.salesReps.find((r) => r.month === `${year}-${String(idx + 1).padStart(2, '0')}` && r.rep_name === repName); return { label, value: row ? Number(row.net_sales) : null }; });
+    const max = Math.max(...ytd.map((x) => x.value || 0), 1);
+    const ytdTotal = ytd.reduce((sum, x) => sum + (x.value || 0), 0);
+    $('#repContent').innerHTML = `
+      <button type="button" class="btn ghost small" id="repBack">‹ Back</button>
+      <div class="rep-head"><span class="mc-dot big" style="background:${esc(rep.color || '#0b6b4f')}">${esc(rep.name.charAt(0))}</span><div><h2>${esc(rep.name)}</h2><p class="meta">${esc(rep.region)} · ${esc(rep.line)}</p></div></div>
+      <div class="hero"><p class="eyebrow">Month to date · ${esc(monthLabel(month))}</p><p class="hero-total">${mtd !== null ? esc(formatSAR(mtd)) : '—'}</p><p class="meta">Net ex-VAT · visits today ${visitsToday}</p></div>
+      <div class="card"><div class="card-head"><h3>Items sold · ${esc(monthLabel(month))}</h3><span class="pill">${items.length} products</span></div>
+        ${items.length ? `<div>${items.map((i) => `<div class="mc-item"><div><b>${esc(i.product)}</b><p class="meta">${esc(formatPlain(Number(i.paid_qty)))} paid${Number(i.bonus_qty) ? ` + ${esc(formatPlain(Number(i.bonus_qty)))} bonus` : ''}</p></div><b class="mc-item-v">${esc(formatSAR(Number(i.value)))}</b></div>`).join('')}</div>` : empty('No item detail for this month yet.')}
+      </div>
+      <div class="card"><div class="card-head"><h3>Year to date · ${esc(year)}</h3><span class="pill">${ytd.some((x) => x.value !== null) ? esc(formatSAR(ytdTotal)) : 'Jan – Dec'}</span></div>
+        <div class="mc-chart">${ytd.map((x) => x.value !== null ? `<div class="mc-bar"><b>${esc(compactSAR(x.value))}</b><i style="height:${Math.max(8, Math.round(x.value / max * 92))}px"></i><span>${x.label}</span></div>` : `<div class="mc-bar"><i class="mc-void"></i><span>${x.label}</span></div>`).join('')}</div>
+        ${ytd.some((x) => x.value === null) ? '<p class="meta" style="margin-top:8px">Months without a bar have no per-rep sales loaded yet.</p>' : ''}
+      </div>`;
+    $('#repView').hidden = false;
+    $('#repView').scrollTop = 0;
+    $('#repBack').addEventListener('click', closeRep);
+  }
+
+  function closeRep() { $('#repView').hidden = true; }
   function renderVisits() {
     const panel = $('[data-panel="visits"]');
     const rows = state.data.visits.filter((v) => v.visit_date === state.visitDate);
@@ -418,7 +455,7 @@ if (typeof document !== 'undefined') {
     panel.innerHTML = `<div class="card"><div class="card-head"><div><h2>Team ranking</h2><p class="muted">Monthly achievement by representative. Targets stay blank when not officially set.</p></div><label>Month<input id="performanceMonthInput" type="month" value="${esc(state.performanceMonth)}"></label></div>
       ${rows[0] ? `<div class="hero"><p class="eyebrow">Top performer · ${esc(monthLabel(state.performanceMonth))}</p><h2>${esc(rows[0].rep_name)}</h2><p>${esc(formatSAR(rows[0].net_sales))}${rows[0].pct !== null ? ` · ${esc(formatPercent(rows[0].pct))} of target` : ''}</p></div>` : ''}
       <form id="performanceForm" class="form-grid"><label>Representative<select name="rep_name">${repOptions()}</select></label><label>Month<input name="month" type="month" value="${esc(state.performanceMonth)}" required></label><label>Net sales<input name="net_sales" type="number" step="0.01" required></label><label>Target<input name="target" type="number" step="0.01"></label><div class="full"><button class="btn primary" type="submit">Save performance</button></div></form></div>
-      <div class="card"><h3>Ranking</h3>${rows.length ? `<div class="list">${rows.map((p, i) => { const rep = state.data.reps.find((r) => r.name === p.rep_name); return `<div class="row-item"><header><b>#${i + 1} · ${esc(p.rep_name)}</b><span class="pill" style="border-left:6px solid ${esc(rep?.color || '#071d3a')}">${esc(rep?.region || '')}</span></header><div class="progress"><i style="width:${Math.min(100, p.pct || 0)}%"></i></div><p class="meta">${esc(formatSAR(p.net_sales))} net ex-VAT ${p.target ? `of ${esc(formatSAR(p.target))} · ${esc(formatPercent(p.pct))}` : '· Target not available'}</p></div>`; }).join('')}</div>` : empty('No performance figures stored for this month.')}</div>`;
+      <div class="card"><h3>Ranking</h3>${rows.length ? `<div class="list">${rows.map((p, i) => { const rep = state.data.reps.find((r) => r.name === p.rep_name); return `<div class="row-item" data-rep-open="${esc(p.rep_name)}" style="cursor:pointer"><header><b>#${i + 1} · ${esc(p.rep_name)}</b><span class="pill" style="border-left:6px solid ${esc(rep?.color || '#071d3a')}">${esc(rep?.region || '')}</span></header><div class="progress"><i style="width:${Math.min(100, p.pct || 0)}%"></i></div><p class="meta">${esc(formatSAR(p.net_sales))} net ex-VAT ${p.target ? `of ${esc(formatSAR(p.target))} · ${esc(formatPercent(p.pct))}` : '· Target not available'}</p></div>`; }).join('')}</div>` : empty('No performance figures stored for this month.')}</div>`;
     $('#performanceMonthInput').addEventListener('change', (e) => { state.performanceMonth = e.target.value; renderTeam(); });
     $('#performanceForm').addEventListener('submit', async (event) => { event.preventDefault(); const fd = new FormData(event.currentTarget); const existing = state.data.performance.find((p) => p.rep_name === fd.get('rep_name') && p.month === fd.get('month')); const payload = { rep_name: fd.get('rep_name'), month: fd.get('month'), net_sales: Number(fd.get('net_sales')), target: numberOrNull(fd.get('target')), updated_at: new Date().toISOString() }; await mutate(() => existing ? updateRow('mc_performance', existing.id, payload) : insertRow('mc_performance', payload), 'Performance saved'); });
   }
@@ -512,6 +549,7 @@ if (typeof document !== 'undefined') {
 
   function bindChrome() {
     $$('.tab').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
+    document.addEventListener('click', (event) => { const trigger = event.target.closest('[data-rep-open]'); if (trigger) openRep(trigger.dataset.repOpen); });
     $('#refreshBtn').addEventListener('click', loadAll);
     $('#signOutBtn').addEventListener('click', signOut);
     $('#loginForm').addEventListener('submit', async (event) => {
