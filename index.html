@@ -1,99 +1,18 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071d3a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="SHAFY">
-  <title>SHAFY</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon-192.png" type="image/png">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-  <div id="app" class="app-shell">
-    <section id="loginView" class="login-wrap hidden" aria-labelledby="loginTitle">
-      <div class="login-card">
-        <img class="brand-logo" src="shafy-logo.png" alt="SHAFY" width="205" style="width:205px;max-width:78%;height:auto">
-        <p class="eyebrow">Private manager workspace</p>
-        <h1 id="loginTitle">SHAFY</h1>
-        <p class="muted">Sign in with your SHAFY account to load your live data.</p>
-        <form id="loginForm" class="stack">
-          <label>Email<input id="loginEmail" type="email" autocomplete="username" value="sabry.fayez@shafy.org" required></label>
-          <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
-          <button class="btn primary" type="submit">Sign in</button>
-        </form>
-        <p id="loginError" class="error" role="alert"></p>
-        <p class="fineprint">Data is loaded only from your authenticated Supabase session. Nothing is pre-filled or simulated.</p>
-      </div>
-    </section>
-
-
-    <section id="resetView" class="login-wrap hidden" aria-labelledby="resetTitle">
-      <div class="login-card">
-        <img class="brand-logo" src="shafy-logo.png" alt="SHAFY" width="205" style="width:205px;max-width:78%;height:auto">
-        <p class="eyebrow">Password recovery</p>
-        <h1 id="resetTitle">Set a new password</h1>
-        <p class="muted">Type the new password for your SHAFY account, then sign in with it.</p>
-        <form id="resetForm" class="stack">
-          <label>New password<input id="newPassword" type="password" autocomplete="new-password" required minlength="6"></label>
-          <button class="btn primary" type="submit">Save new password</button>
-        </form>
-        <p id="resetError" class="error" role="alert"></p>
-      </div>
-    </section>
-
-    <section id="mainView" class="hidden">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">Sabry Fayez · Private</p>
-          <img class="topbar-logo" src="shafy-logo-mark.png" alt="SHAFY" width="110" height="34" style="height:34px;width:auto;display:block">
-        </div>
-        <div class="top-actions">
-          <span id="syncState" class="sync-pill">Connecting…</span>
-          <button id="refreshBtn" class="btn ghost" type="button">Refresh</button>
-          <button id="signOutBtn" class="btn ghost" type="button">Sign out</button>
-        </div>
-      </header>
-
-      <div id="globalError" class="banner error hidden" role="alert"></div>
-      <div id="offlineBanner" class="banner warn hidden">You are offline. Live data and saving are unavailable until the connection returns.</div>
-
-      <main id="tabPanels">
-        <section class="panel" data-panel="today"></section>
-        <section class="panel hidden" data-panel="visits"></section>
-        <section class="panel hidden" data-panel="orders"></section>
-        <section class="panel hidden" data-panel="money"></section>
-        <section class="panel hidden" data-panel="team"></section>
-        <section class="panel hidden" data-panel="sales"></section>
-        <section class="panel hidden" data-panel="calendar"></section>
-        <section class="panel hidden" data-panel="calc"></section>
-      </main>
-
-      <div id="repView" class="rep-view" hidden><div class="rep-inner" id="repContent"></div></div>
-
-      <nav class="tabbar" aria-label="SHAFY sections">
-        <button class="tab active" data-tab="today" type="button"><span>Today</span></button>
-        <button class="tab" data-tab="visits" type="button"><span>Visits</span></button>
-        <button class="tab" data-tab="orders" type="button"><span>Orders</span></button>
-        <button class="tab" data-tab="money" type="button"><span>Money</span></button>
-        <button class="tab" data-tab="team" type="button"><span>Team</span></button>
-        <button class="tab" data-tab="sales" type="button"><span>Sales</span></button>
-        <button class="tab" data-tab="calendar" type="button"><span>Calendar</span></button>
-        <button class="tab" data-tab="calc" type="button"><span>Calc</span></button>
-      </nav>
-    </section>
-  </div>
-  <div id="toast" class="toast hidden" role="status"></div>
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    }
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <title>Manager Companion</title>
+    
+  <link rel="stylesheet" crossorigin href="./assets/index-ct9ps4dx.css"><script type="module" crossorigin src="./assets/index-x3z6fywa.js"></script></head>
+  <body>
+    <div
+      data-generated-space-root=""
+    ></div>
+  </body>
 </html>
